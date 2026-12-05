@@ -1,0 +1,27 @@
+# Track only the Guandan project and its training framework.
+/*
+!/.gitignore
+!/student_source/
+/student_source/*
+!/student_source/README.md
+!/student_source/requirements.txt
+!/student_source/guandan/
+!/student_source/rl_framework/
+
+# Local instructions, credentials and generated files.
+AGENTS.md
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+runs/
+submissions/
+*.pt
+*.pth
+*.prof
+*.log
