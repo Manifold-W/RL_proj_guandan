@@ -1,6 +1,7 @@
 # Track only the Guandan project and its training framework.
 /*
 !/.gitignore
+!/fix.md
 !/student_source/
 /student_source/*
 !/student_source/README.md

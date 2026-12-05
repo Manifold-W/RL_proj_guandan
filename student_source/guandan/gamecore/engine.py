@@ -7,6 +7,17 @@ from ..heuristics import tribute, return_card
 
 class GameCore:
     def reset(self, seed=0, level="2", tribute_count=0, first=0, last=3):
+        if tribute_count not in (0, 1, 2):
+            raise ValueError("tribute_count must be 0, 1 or 2")
+        if first is None and not tribute_count:
+            first = 0
+        if type(first) is not int or not 0 <= first < 4:
+            raise ValueError("first must be a seat from 0 to 3")
+        if tribute_count:
+            if type(last) is not int or not 0 <= last < 4 or first == last:
+                raise ValueError("last must be a different seat from first")
+            if tribute_count == 2 and first % 2 == last % 2:
+                raise ValueError("double tribute requires donors on the opposing team")
         self.rng = random.Random(seed)
         self.level = level
         deck = list(range(108))
@@ -15,7 +26,7 @@ class GameCore:
         self.initial_hands = [list(x) for x in self.hands]
         self.played = [[] for _ in range(4)]
         self.history, self.finished = [], []
-        self.current = 0
+        self.current = first
         self.last_player, self.last_action, self.last_claim = -1, [], None
         self.done, self.rewards = False, [0.0] * 4
         self.preparation = {
@@ -31,8 +42,6 @@ class GameCore:
         return self.view(self.current)
 
     def _prepare(self, count, first, last):
-        if count not in (1, 2):
-            raise ValueError("tribute_count must be 0, 1 or 2")
         donors = [last] if count == 1 else [last, (last + 2) % 4]
         resist = sum(sum(rank(c) == 14 for c in self.hands[p]) for p in donors) == 2
         self.preparation["resist"] = resist

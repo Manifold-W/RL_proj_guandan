@@ -97,21 +97,29 @@ def beats(new, previous):
 
 
 def validate(hand, action, claim, level, previous=None):
+    if not isinstance(action, (list, tuple)) or not isinstance(claim, (list, tuple)):
+        return False
+    if any(type(c) is not int or not 0 <= c < 108 for c in action):
+        return False
     if len(action) != len(claim) or len(set(action)) != len(action):
         return False
     if not set(action).issubset(hand):
-        return False
-    represented = Counter(c % 54 for c in claim)
-    for card in action:
-        if not wild(card, level):
-            if represented[card % 54] == 0:
-                return False
-            represented[card % 54] -= 1
-    if any(c >= 52 and count for c, count in represented.items()):
         return False
     kind = classify(claim, level)
     if kind is None:
         return False
     if kind[0] == "pass":
         return previous is not None
+    ordinary = [card for card in action if not wild(card, level)]
+    if len(ordinary) == len(action):
+        if any(a != c for a, c in zip(action, claim)):
+            return False
+    else:
+        represented = Counter(claim)
+        for card in ordinary:
+            if not represented[card]:
+                return False
+            represented[card] -= 1
+        if any(rank(c) >= 13 and count for c, count in represented.items()):
+            return False
     return beats(kind, classify(previous, level) if previous else None)

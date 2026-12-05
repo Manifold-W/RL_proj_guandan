@@ -10,6 +10,8 @@ from .gamecore.rules import rank, suit, wild, validate
 
 
 def candidates(view, capacity=256):
+    if capacity < 2:
+        raise ValueError("candidate capacity must be at least 2")
     hand = sorted(view["hand"])
     level = view["level"]
     previous = view.get("last_claim")

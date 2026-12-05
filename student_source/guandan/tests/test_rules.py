@@ -38,6 +38,26 @@ class RulesTest(unittest.TestCase):
         self.assertFalse(beats(("bomb", 12, 5), ("flush", 0, 5)))
         self.assertTrue(beats(("rocket", 0, 4), ("bomb", 14, 10)))
 
+    def test_guandan_claim_preserves_physical_cards_without_substitutions(self):
+        self.assertTrue(validate([5, 6], [5, 6], [5, 6], "2"))
+        self.assertFalse(validate([5, 6], [5, 6], [59, 60], "2"))
+        self.assertFalse(validate([5, 6], [5, 6], [6, 5], "2"))
+        self.assertTrue(validate([4, 8], [4, 8], [8, 62], "2"))
+        self.assertFalse(validate([4, 8], [4, 8], [62, 62], "2"))
+        self.assertFalse(validate([5], [5], [None], "2"))
+
+    def test_guandan_no_tribute_starts_with_previous_winner(self):
+        game = Guandan()
+        self.assertEqual(game.reset(first=None)["id"], 0)
+        self.assertEqual(game.reset(first=2)["id"], 2)
+        with self.assertRaisesRegex(ValueError, "opposing team"):
+            game.reset(tribute_count=2, first=0, last=2)
+
+    def test_guandan_candidate_capacity_must_leave_room_for_a_reply(self):
+        view = {"hand": [8, 9, 10], "level": "2"}
+        with self.assertRaisesRegex(ValueError, "at least 2"):
+            candidates(view, capacity=1)
+
     def test_guandan_flush_uses_suits_from_both_decks(self):
         # Botzone rejected this ordinary straight against three Jacks and a pair.
         straight = [90, 42, 98, 50, 54]
