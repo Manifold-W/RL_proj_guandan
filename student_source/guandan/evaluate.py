@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from tensordict import TensorDict
+from .baselines import random_baseline
 from .env import Environment
 from .policy import make_policy
 
@@ -48,15 +49,8 @@ def main():
                             decision.observation, deterministic=True
                         ).action
                 else:
-                    legal = (
-                        torch.nonzero(
-                            decision.observation["action_mask"], as_tuple=False
-                        )
-                        .flatten()
-                        .numpy()
-                    )
                     actions[player] = TensorDict(
-                        {"action": torch.tensor(int(rng.choice(legal)))}, []
+                        {"action": torch.tensor(random_baseline(decision.observation, rng))}, []
                     )
             step = env.step(actions)
             turns += 1

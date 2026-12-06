@@ -85,6 +85,7 @@ def candidates(view, capacity=256):
     total = len(ordered)
     if total > capacity:
         # Evenly retain small and large hands; stable across processes and Python versions.
+        # 这里原版本的返回是直接等间隔取的，感觉不好...
         ordered = [ordered[i * (total - 1) // (capacity - 1)] for i in range(capacity)]
     if not ordered:
         raise RuntimeError("No legal candidate for an active player")

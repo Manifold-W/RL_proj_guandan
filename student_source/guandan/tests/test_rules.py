@@ -65,6 +65,18 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(classify(straight, "2")[0], "straight")
         self.assertFalse(validate(straight, straight, straight, "2", previous))
 
+        # The reverse error also occurred: a real mixed-deck flush was read as a straight.
+        previous_flush = [74, 24, 28, 86, 90]
+        higher_straight = [27, 85, 87, 37, 41]
+        self.assertEqual(classify(previous_flush, "2")[0], "flush")
+        self.assertFalse(
+            validate(higher_straight, higher_straight, higher_straight, "2", previous_flush)
+        )
+        replies, _ = candidates(
+            {"hand": higher_straight, "level": "2", "last_claim": previous_flush}
+        )
+        self.assertEqual(replies, [[[], []]])
+
         flush = [0, 58, 8, 66, 16]
         hand = flush + [17]
         options, _ = candidates({"hand": hand, "level": "7"})
